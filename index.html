@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The 10 Minute Business Checkup</title>
+<meta name="description" content="Find the one thing that's really holding your business back. Ten minutes, free, no sign up.">
+<meta property="og:title" content="The 10 Minute Business Checkup">
+<meta property="og:description" content="Find the one thing that's really holding your business back.">
+<style>
+  :root { --ink:#111; --soft:#555; --line:#d6d6d6; --bg:#fafafa; --accent:#2e6b4f; --accent-soft:#dcebe3; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+         color:var(--ink); background:var(--bg); font-size:17px; line-height:1.5; }
+  main { max-width:640px; margin:0 auto; padding:24px 18px 60px; }
+  h1 { font-size:28px; line-height:1.2; margin:8px 0 10px; }
+  h2 { font-size:20px; margin:0 0 6px; }
+  .lead { margin:0 0 6px; }
+  .soft { color:var(--soft); }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:18px; margin:16px 0; }
+  .num { display:inline-block; width:28px; height:28px; border-radius:50%; border:2px solid var(--ink);
+         text-align:center; line-height:24px; font-weight:700; margin-right:8px; font-size:15px; }
+  label.opt { display:flex; gap:10px; align-items:flex-start; padding:10px 12px; border:1px solid var(--line);
+              border-radius:10px; margin:8px 0; cursor:pointer; }
+  label.opt input { margin-top:4px; transform:scale(1.3); }
+  .row { display:grid; grid-template-columns:1fr 84px 70px; gap:8px; align-items:center;
+         padding:10px 0; border-bottom:1px solid var(--line); }
+  .row:last-child { border-bottom:0; }
+  .row.head { font-size:13px; font-weight:700; color:var(--soft); padding-top:0; }
+  .row input[type=number] { width:100%; font-size:18px; padding:8px; border:1px solid #999; border-radius:8px; }
+  .row .dk { text-align:center; }
+  .row .dk input { transform:scale(1.4); }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px 14px; }
+  .grid2 label { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .grid2 input { width:64px; font-size:18px; padding:6px; border:1px solid #999; border-radius:8px; }
+  textarea { width:100%; font:inherit; padding:10px; border:1px solid #999; border-radius:8px; min-height:60px; }
+  .btn { display:inline-block; background:var(--accent); color:#fff; text-decoration:none; font-weight:700;
+         padding:14px 20px; border-radius:10px; border:0; font-size:17px; cursor:pointer; }
+  .btn.ghost { background:#fff; color:var(--ink); border:2px solid var(--ink); }
+  .top-link { font-weight:700; color:var(--ink); }
+  #result { border:2px solid var(--ink); }
+  #result h2 { font-size:24px; }
+  .watch { border-top:1px solid var(--line); margin-top:14px; padding-top:10px; }
+  .drop { font-weight:700; }
+  footer { text-align:center; font-size:14px; color:var(--soft); margin-top:30px; }
+  .hidden { display:none; }
+  .row input.missing { border:2px solid #b3261e; }
+  #q2msg { color:#b3261e; font-weight:600; }
+  #prog { position:sticky; top:0; z-index:5; background:var(--bg); padding:10px 18px 8px; border-bottom:1px solid var(--line); }
+  #prog .wrap { max-width:640px; margin:0 auto; }
+  #prog .bar { height:10px; background:var(--accent-soft); border-radius:6px; overflow:hidden; }
+  #prog .fill { height:100%; width:0; background:var(--accent); border-radius:6px; transition:width .3s; }
+  #prog .lbl { font-size:13px; color:var(--soft); margin-top:4px; font-weight:600; }
+  .num { border-color:var(--accent); color:var(--accent); }
+  #result { border-color:var(--accent); }
+  h1 { color:var(--accent); }
+  @media (max-width:420px){ .row { grid-template-columns:1fr 72px 56px; } }
+</style>
+</head>
+<body>
+<div id="prog"><div class="wrap"><div class="bar"><div class="fill" id="progFill"></div></div><div class="lbl" id="progLbl">0 of 5 done</div></div></div>
+<main>
+  <h1>The 10 Minute Business Checkup</h1>
+  <p class="lead"><b>Find the one thing that's really holding your business back.</b>
+     All you need is a rough idea of how last month went. Guesses are fine.</p>
+  <p class="soft">Rather just talk it through? <a class="top-link" href="https://calendar.app.google/Bo7Uywx2ZPQRsyLY9" target="_blank" rel="noopener">Book a free 20 minute call</a></p>
+
+  <section class="card">
+    <h2><span class="num">1</span>Start here</h2>
+    <p>If twice as many customers called you next month, could you take care of all of them?</p>
+    <label class="opt"><input type="radio" name="q1" value="yes"> Yes, we could handle it.</label>
+    <label class="opt"><input type="radio" name="q1" value="maybe"> Maybe, but we'd be scrambling.</label>
+    <label class="opt"><input type="radio" name="q1" value="no"> No, things would start falling through the cracks.</label>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">2</span>How did last month go?</h2>
+    <p>Write a number for each one. If you have no idea, check the box instead. A guess counts as an answer.</p>
+    <div class="row head"><span></span><span>Number</span><span class="dk">Don't know</span></div>
+    <div id="steps"></div>
+    <p id="q2msg" class="hidden">Every line needs an answer. A 0 is fine, or check "Don't know".</p>
+  </section>
+
+  <section class="card hidden" id="sec3">
+    <h2><span class="num">3</span>Where do you lose the most people?</h2>
+    <p>We look at your numbers from a to g and find the step where you lose the most. That's usually where your money is leaking out.</p>
+    <p id="dropText" class="drop soft">Fill in question 2 and it shows up here.</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">4</span>Past and future</h2>
+    <p>What's something you skipped early on that still causes you trouble today?</p>
+    <textarea id="q4past"></textarea>
+    <p>If your business doubled, what would break first?</p>
+    <textarea id="q4future"></textarea>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">5</span>Where do your customers come from?</h2>
+    <p>Think about your last 10 customers. About how many came from each of these?</p>
+    <div class="grid2" id="sources"></div>
+  </section>
+
+  <p style="text-align:center"><button class="btn" id="go">Show my bottleneck</button></p>
+
+  <section class="card hidden" id="result">
+    <p class="soft" style="margin:0">Your bottleneck</p>
+    <h2 id="rName"></h2>
+    <p id="rWhy" class="soft"></p>
+    <p id="rWhat"></p>
+    <div class="watch hidden" id="watchBox"><b>Watch out for these too.</b> They don't change your answer above.<ul id="watchList"></ul></div>
+  </section>
+
+  <section class="card hidden" id="next">
+    <h2>What now?</h2>
+    <p>Bring your answers to a free 20 minute call with me. We'll go through your numbers together, and you'll leave knowing the one thing to fix first and how to start on it.</p>
+    <p><a class="btn" href="https://calendar.app.google/Bo7Uywx2ZPQRsyLY9" target="_blank" rel="noopener">Book your free 20 minute call</a></p>
+    <p class="soft">Or copy your answers and send them to me in a message. I'll take a look.</p>
+    <p><button class="btn ghost" id="copy">Copy my answers</button> <span id="copied" class="soft"></span></p>
+  </section>
+
+  <footer>
+    Nothing you type here is sent anywhere. It stays on your phone or computer.<br>
+    Ivan Soto, San Antonio &middot; <a href="https://calendar.app.google/Bo7Uywx2ZPQRsyLY9" target="_blank" rel="noopener">Book a free 20 minute call</a>
+  </footer>
+</main>
+
+<script>
+const STEPS = [
+  ["a","How many people reached out about your work? (calls, texts, forms, walk ins)"],
+  ["b","How many of them did you get back to?"],
+  ["c","How many set a time to talk, visit, or get a quote?"],
+  ["d","How many of those actually showed up?"],
+  ["e","How many did you give a price to?"],
+  ["f","How many said yes?"],
+  ["g","How many have paid you in full?"]
+];
+const SOURCES = ["Word of mouth","Repeat customers","Google","Facebook or Instagram","Walk ins","Other"];
+const LEAK = {
+  b: ["People reach out and don't hear back.", "How fast you reply is your leak."],
+  c: ["You talk to people, but they don't book.", "Your follow up or booking step is your leak."],
+  d: ["People book, then don't show up.", "Reminders are your leak."],
+  e: ["You meet people, but they don't get a price.", "Getting quotes out is your leak."],
+  f: ["People get a price and say no.", "Your offer, your price, or following up on quotes is your leak."],
+  g: ["People say yes, but you're not getting paid in full.", "That's how you bill and collect, not a sales problem. If some of those jobs aren't finished yet, that part is normal."]
+};
+const BIG = 1/3; // a step that loses a third or more of the step above it
+
+const stepsEl = document.getElementById("steps");
+STEPS.forEach(([k,t]) => {
+  stepsEl.insertAdjacentHTML("beforeend",
+    `<div class="row"><span><b>${k}.</b> ${t}</span>
+     <input type="number" min="0" inputmode="numeric" id="n_${k}" aria-label="Step ${k} number">
+     <span class="dk"><input type="checkbox" id="dk_${k}" aria-label="Step ${k}: I don't know"></span></div>`);
+});
+const srcEl = document.getElementById("sources");
+SOURCES.forEach((s,i) => srcEl.insertAdjacentHTML("beforeend",
+  `<label>${s} <input type="number" min="0" max="10" inputmode="numeric" id="s_${i}"></label>`));
+
+function readSteps() {
+  return STEPS.map(([k,t]) => {
+    const dk = document.getElementById("dk_"+k).checked;
+    const raw = document.getElementById("n_"+k).value;
+    const n = (!dk && raw !== "") ? Number(raw) : null;
+    return {k, t, dk, n};
+  });
+}
+
+function biggestDrop(steps) {
+  let best = null;
+  for (let i = 1; i < steps.length; i++) {
+    const prev = steps[i-1].n, cur = steps[i].n;
+    if (prev == null || cur == null || prev <= 0) continue;
+    const loss = (prev - cur) / prev;
+    if (!best || loss > best.loss) best = {from: steps[i-1].k, to: steps[i].k, loss, prev, cur, label: steps[i].t};
+  }
+  return best;
+}
+
+function q2Done(steps) { return steps.every(s => s.dk || s.n != null); }
+function updateDrop() {
+  const all = readSteps();
+  document.getElementById("sec3").classList.toggle("hidden", !q2Done(all));
+  all.forEach(s => { if (s.dk || s.n != null) document.getElementById("n_"+s.k).classList.remove("missing"); });
+  if (q2Done(all)) document.getElementById("q2msg").classList.add("hidden");
+  const d = biggestDrop(all);
+  const el = document.getElementById("dropText");
+  if (!d) { el.textContent = "Fill in question 2 and it shows up here."; el.classList.add("soft"); return; }
+  el.classList.remove("soft");
+  if (d.loss <= 0) { el.textContent = "No step loses people. Nice."; return; }
+  const pct = Math.round(d.loss * 100);
+  el.textContent = d.loss >= BIG
+    ? `Biggest drop: from ${d.from} to ${d.to}. You go from ${d.prev} to ${d.cur}, about ${pct} out of every 100. ${LEAK[d.to][0]} ${LEAK[d.to][1]}`
+    : `Your biggest dip is from ${d.from} to ${d.to}, about ${pct} out of every 100. That's small. No step is leaking badly.`;
+}
+document.addEventListener("input", updateDrop);
+
+function updateProgress() {
+  const q1 = !!document.querySelector('input[name="q1"]:checked');
+  const steps = readSteps();
+  const q2 = steps.every(s => s.dk || s.n != null);
+  const q4 = document.getElementById("q4past").value.trim() !== "" || document.getElementById("q4future").value.trim() !== "";
+  const q5 = SOURCES.some((_, i) => document.getElementById("s_"+i).value !== "");
+  const done = [q1, q2, q2, q4, q5].filter(Boolean).length;
+  document.getElementById("progFill").style.width = (done / 5 * 100) + "%";
+  document.getElementById("progLbl").textContent = done === 5 ? "All 5 done. Press Show my bottleneck." : `${done} of 5 done`;
+}
+document.addEventListener("input", updateProgress);
+document.addEventListener("change", updateProgress);
+
+function score() {
+  const q1 = (document.querySelector('input[name="q1"]:checked') || {}).value;
+  const steps = readSteps();
+  const dkCount = steps.filter(s => s.dk).length;
+  const d = biggestDrop(steps);
+  const bigDrop = d && d.loss >= BIG;
+  let r;
+  if (!q1) { alert("Pick an answer in question 1 first."); return; }
+  if (!q2Done(steps)) {
+    steps.forEach(s => document.getElementById("n_"+s.k).classList.toggle("missing", !(s.dk || s.n != null)));
+    document.getElementById("q2msg").classList.remove("hidden");
+    const first = steps.find(s => !(s.dk || s.n != null));
+    document.getElementById("n_"+first.k).focus(); return;
+  }
+  if (dkCount >= 3) r = ["You can't see it yet.", `You checked "don't know" ${dkCount} times in question 2.`,
+      "Before you try anything new, start counting these numbers. Nobody can fix what they can't count."];
+  else if (q1 === "no") r = ["You can't keep up.", "You answered No in question 1.",
+      "More customers would only make things worse right now. Fix how the work gets done before you spend another dollar on ads."];
+  else if (bigDrop && d.to === "g") r = ["Money is leaking after the yes.", `You answered ${q1 === "yes" ? "Yes" : "Maybe"} in question 1, and your biggest drop is from f to g: people say yes, but you're not paid in full.`,
+      "This isn't a sales problem. It's how you bill and collect. Clear payment terms, a deposit up front, and a follow up on every open balance usually fix it. If some jobs just aren't finished yet, count only the ones that are."];
+  else if (bigDrop) r = ["You're losing people in the middle.", `You answered ${q1 === "yes" ? "Yes" : "Maybe"} in question 1, and your biggest drop is from ${d.from} to ${d.to}. ${LEAK[d.to][0]}`,
+      `People want what you sell, but you lose them before they pay. ${LEAK[d.to][1]} You probably don't need more leads. You need to stop losing the ones you already have.`];
+  else r = ["You need more customers.", `You answered ${q1 === "yes" ? "Yes" : "Maybe"} in question 1, and there's no big drop in your numbers.`,
+      "Your business has room for more work. The fix is bringing in more of the right people."];
+
+  document.getElementById("rName").textContent = r[0];
+  document.getElementById("rWhy").textContent = r[1];
+  document.getElementById("rWhat").textContent = r[2];
+  const watch = [];
+  if (q1 === "maybe") watch.push("You answered Maybe in question 1. You're closer to your limit than it feels. Figure out what would give first.");
+  if (dkCount === 2) watch.push(`You checked "don't know" exactly 2 times in question 2. Start counting those two this month.`);
+  document.getElementById("watchList").innerHTML = watch.map(w => `<li>${w}</li>`).join("");
+  document.getElementById("watchBox").classList.toggle("hidden", watch.length === 0);
+  document.getElementById("result").classList.remove("hidden");
+  document.getElementById("next").classList.remove("hidden");
+  document.getElementById("result").scrollIntoView({behavior:"smooth"});
+  window._summary = buildSummary(q1, steps, d, r);
+}
+document.getElementById("go").addEventListener("click", score);
+
+function buildSummary(q1, steps, d, r) {
+  const lines = ["My 10 Minute Business Checkup", "", "Bottleneck: " + r[0],
+    "1. Twice as many customers: " + {yes:"Yes", maybe:"Maybe", no:"No"}[q1], "2. Last month:"];
+  steps.forEach(s => lines.push(`   ${s.k}. ${s.dk ? "don't know" : (s.n == null ? "blank" : s.n)}`));
+  if (d) lines.push(`3. Biggest drop: ${d.from} to ${d.to}`);
+  const past = document.getElementById("q4past").value.trim(), fut = document.getElementById("q4future").value.trim();
+  if (past) lines.push("4. Skipped early: " + past);
+  if (fut) lines.push("   Would break first: " + fut);
+  const src = SOURCES.map((s,i) => [s, document.getElementById("s_"+i).value]).filter(x => x[1] !== "");
+  if (src.length) lines.push("5. Last 10 customers: " + src.map(x => `${x[0]} ${x[1]}`).join(", "));
+  return lines.join("\n");
+}
+document.getElementById("copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(window._summary || ""); document.getElementById("copied").textContent = "Copied. Paste it in a message to me."; }
+  catch(e) { document.getElementById("copied").textContent = "Couldn't copy on this device. A screenshot works too."; }
+});
+</script>
+</body>
+</html>
