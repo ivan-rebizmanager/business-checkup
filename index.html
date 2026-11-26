@@ -133,8 +133,9 @@ const STEPS = [
   ["d","How many of those actually showed up?"],
   ["e","How many did you give a price to?"],
   ["f","How many said yes?"],
-  ["g","How many have paid you in full?"]
+  ["g","How many signed an agreement or paid a deposit?"]
 ];
+const EXTRA = ["h","Of the jobs you finished, how many still haven't paid you in full?"];
 const SOURCES = ["Word of mouth","Repeat customers","Google","Facebook or Instagram","Walk ins","Other"];
 const LEAK = {
   b: ["People reach out and don't hear back.", "How fast you reply is your leak."],
@@ -142,7 +143,7 @@ const LEAK = {
   d: ["People book, then don't show up.", "Reminders are your leak."],
   e: ["You meet people, but they don't get a price.", "Getting quotes out is your leak."],
   f: ["People get a price and say no.", "Your offer, your price, or following up on quotes is your leak."],
-  g: ["People say yes, but you're not getting paid in full.", "That's how you bill and collect, not a sales problem. If some of those jobs aren't finished yet, that part is normal."]
+  g: ["People say yes, but don't commit.", "Locking in the yes, with an agreement or a deposit, is your leak."]
 };
 const BIG = 1/3; // a step that loses a third or more of the step above it
 
@@ -153,6 +154,13 @@ STEPS.forEach(([k,t]) => {
      <input type="number" min="0" inputmode="numeric" id="n_${k}" aria-label="Step ${k} number">
      <span class="dk"><input type="checkbox" id="dk_${k}" aria-label="Step ${k}: I don't know"></span></div>`);
 });
+[EXTRA].forEach(([k,t]) => {
+  stepsEl.insertAdjacentHTML("beforeend",
+    `<div class="row" style="margin-top:10px"><span><b>${k}.</b> ${t}</span>
+     <input type="number" min="0" inputmode="numeric" id="n_${k}" aria-label="Step ${k} number">
+     <span class="dk"><input type="checkbox" id="dk_${k}" aria-label="Step ${k}: I don't know"></span></div>`);
+});
+function readH() { const dk = document.getElementById("dk_h").checked, raw = document.getElementById("n_h").value; return {k:"h", dk, n: (!dk && raw !== "") ? Number(raw) : null}; }
 const srcEl = document.getElementById("sources");
 SOURCES.forEach((s,i) => srcEl.insertAdjacentHTML("beforeend",
   `<label>${s} <input type="number" min="0" max="10" inputmode="numeric" id="s_${i}"></label>`));
@@ -177,11 +185,11 @@ function biggestDrop(steps) {
   return best;
 }
 
-function q2Done(steps) { return steps.every(s => s.dk || s.n != null); }
+function q2Done(steps) { const h = readH(); return steps.every(s => s.dk || s.n != null) && (h.dk || h.n != null); }
 function updateDrop() {
   const all = readSteps();
   document.getElementById("sec3").classList.toggle("hidden", !q2Done(all));
-  all.forEach(s => { if (s.dk || s.n != null) document.getElementById("n_"+s.k).classList.remove("missing"); });
+  all.concat([readH()]).forEach(s => { if (s.dk || s.n != null) document.getElementById("n_"+s.k).classList.remove("missing"); });
   if (q2Done(all)) document.getElementById("q2msg").classList.add("hidden");
   const d = biggestDrop(all);
   const el = document.getElementById("dropText");
@@ -198,7 +206,7 @@ document.addEventListener("input", updateDrop);
 function updateProgress() {
   const q1 = !!document.querySelector('input[name="q1"]:checked');
   const steps = readSteps();
-  const q2 = steps.every(s => s.dk || s.n != null);
+  const q2 = q2Done(steps);
   const q4 = document.getElementById("q4past").value.trim() !== "" || document.getElementById("q4future").value.trim() !== "";
   const q5 = SOURCES.some((_, i) => document.getElementById("s_"+i).value !== "");
   const done = [q1, q2, q2, q4, q5].filter(Boolean).length;
@@ -217,17 +225,16 @@ function score() {
   let r;
   if (!q1) { alert("Pick an answer in question 1 first."); return; }
   if (!q2Done(steps)) {
-    steps.forEach(s => document.getElementById("n_"+s.k).classList.toggle("missing", !(s.dk || s.n != null)));
+    const all = steps.concat([readH()]);
+    all.forEach(s => document.getElementById("n_"+s.k).classList.toggle("missing", !(s.dk || s.n != null)));
     document.getElementById("q2msg").classList.remove("hidden");
-    const first = steps.find(s => !(s.dk || s.n != null));
+    const first = all.find(s => !(s.dk || s.n != null));
     document.getElementById("n_"+first.k).focus(); return;
   }
   if (dkCount >= 3) r = ["You can't see it yet.", `You checked "don't know" ${dkCount} times in question 2.`,
       "Before you try anything new, start counting these numbers. Nobody can fix what they can't count."];
   else if (q1 === "no") r = ["You can't keep up.", "You answered No in question 1.",
       "More customers would only make things worse right now. Fix how the work gets done before you spend another dollar on ads."];
-  else if (bigDrop && d.to === "g") r = ["Money is leaking after the yes.", `You answered ${q1 === "yes" ? "Yes" : "Maybe"} in question 1, and your biggest drop is from f to g: people say yes, but you're not paid in full.`,
-      "This isn't a sales problem. It's how you bill and collect. Clear payment terms, a deposit up front, and a follow up on every open balance usually fix it. If some jobs just aren't finished yet, count only the ones that are."];
   else if (bigDrop) r = ["You're losing people in the middle.", `You answered ${q1 === "yes" ? "Yes" : "Maybe"} in question 1, and your biggest drop is from ${d.from} to ${d.to}. ${LEAK[d.to][0]}`,
       `People want what you sell, but you lose them before they pay. ${LEAK[d.to][1]} You probably don't need more leads. You need to stop losing the ones you already have.`];
   else r = ["You need more customers.", `You answered ${q1 === "yes" ? "Yes" : "Maybe"} in question 1, and there's no big drop in your numbers.`,
@@ -239,6 +246,8 @@ function score() {
   const watch = [];
   if (q1 === "maybe") watch.push("You answered Maybe in question 1. You're closer to your limit than it feels. Figure out what would give first.");
   if (dkCount === 2) watch.push(`You checked "don't know" exactly 2 times in question 2. Start counting those two this month.`);
+  const hh = readH();
+  if (hh.n > 0) watch.push((hh.n === 1 ? "1 finished job still isn't paid in full." : `${hh.n} finished jobs still aren't paid in full.`) + " That's money you already earned. How you bill and collect is your leak.");
   document.getElementById("watchList").innerHTML = watch.map(w => `<li>${w}</li>`).join("");
   document.getElementById("watchBox").classList.toggle("hidden", watch.length === 0);
   document.getElementById("result").classList.remove("hidden");
@@ -251,7 +260,7 @@ document.getElementById("go").addEventListener("click", score);
 function buildSummary(q1, steps, d, r) {
   const lines = ["My 10 Minute Business Checkup", "", "Bottleneck: " + r[0],
     "1. Twice as many customers: " + {yes:"Yes", maybe:"Maybe", no:"No"}[q1], "2. Last month:"];
-  steps.forEach(s => lines.push(`   ${s.k}. ${s.dk ? "don't know" : (s.n == null ? "blank" : s.n)}`));
+  steps.concat([readH()]).forEach(s => lines.push(`   ${s.k}. ${s.dk ? "don't know" : (s.n == null ? "blank" : s.n)}`));
   if (d) lines.push(`3. Biggest drop: ${d.from} to ${d.to}`);
   const past = document.getElementById("q4past").value.trim(), fut = document.getElementById("q4future").value.trim();
   if (past) lines.push("4. Skipped early: " + past);
