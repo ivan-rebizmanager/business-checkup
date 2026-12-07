@@ -4,9 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The 10 Minute Business Checkup</title>
-<meta name="description" content="Find the one thing that's really holding your business back. Ten minutes, free, no sign up.">
+<meta name="description" content="Find the one thing that's really holding your business back. Ten minutes, complimentary, no sign up.">
 <meta property="og:title" content="The 10 Minute Business Checkup">
 <meta property="og:description" content="Find the one thing that's really holding your business back.">
+<!-- Stage 04 web version of 02_pdf (lines: 01_lines/lines_draft.md v2; PDF generator: 02_pdf/gen_checkup_pdf.py).
+     Scoring matches the PDF. "Big drop" = a step that loses a third or more of the step above it
+     (cutoff from 03_prompt, Claude's guess, Ivan check pending). Nothing typed here leaves the page. -->
 <style>
   :root { --ink:#111; --soft:#555; --line:#d6d6d6; --bg:#fafafa; --accent:#2e6b4f; --accent-soft:#dcebe3; }
   * { box-sizing:border-box; }
@@ -55,6 +58,8 @@
   #result { border-color:var(--accent); }
   h1 { color:var(--accent); }
   @media (max-width:420px){ .row { grid-template-columns:1fr 72px 56px; } }
+  .fld { display:block; margin:10px 0; font-weight:600; }
+  .fld input { display:block; width:100%; box-sizing:border-box; font-size:17px; padding:10px; margin-top:4px; border:1px solid #bbb; border-radius:8px; }
 </style>
 </head>
 <body>
@@ -63,7 +68,7 @@
   <h1>The 10 Minute Business Checkup</h1>
   <p class="lead"><b>Find the one thing that's really holding your business back.</b>
      All you need is a rough idea of how last month went. Guesses are fine.</p>
-  <p class="soft">Rather just talk it through? <a class="top-link" href="https://calendar.app.google/Bo7Uywx2ZPQRsyLY9" target="_blank" rel="noopener">Book a free 20 minute call</a></p>
+  <p class="soft">Rather just talk it through? <a class="top-link" href="https://calendar.app.google/Bo7Uywx2ZPQRsyLY9" target="_blank" rel="noopener">Book a complimentary 20 minute call</a></p>
 
   <section class="card">
     <h2><span class="num">1</span>Start here</h2>
@@ -113,15 +118,24 @@
 
   <section class="card hidden" id="next">
     <h2>What now?</h2>
-    <p>Bring your answers to a free 20 minute call with me. We'll go through your numbers together, and you'll leave knowing the one thing to fix first and how to start on it.</p>
-    <p><a class="btn" href="https://calendar.app.google/Bo7Uywx2ZPQRsyLY9" target="_blank" rel="noopener">Book your free 20 minute call</a></p>
-    <p class="soft">Or copy your answers and send them to me in a message. I'll take a look.</p>
+    <p>Bring your answers to a complimentary 20 minute call with me. We'll go through your numbers together, and you'll leave knowing the one thing to fix first and how to start on it.</p>
+    <p><a class="btn" href="https://calendar.app.google/Bo7Uywx2ZPQRsyLY9" target="_blank" rel="noopener">Book your complimentary 20 minute call</a></p>
+    <div class="sendbox" id="sendBox">
+      <h3 style="margin:18px 0 6px">Or send me your results</h3>
+      <p class="soft" style="margin-top:0">I'll look at them and text you back, usually within a few minutes during the day.</p>
+      <label class="fld">Your first name<input type="text" id="l_name" autocomplete="given-name"></label>
+      <label class="fld">Your cell number<input type="tel" id="l_phone" autocomplete="tel" inputmode="tel"></label>
+      <label class="fld">What kind of business? (optional)<input type="text" id="l_biz"></label>
+      <label class="opt"><input type="checkbox" id="l_ok"> Ivan can text or call me about my results.</label>
+      <p><button class="btn" id="send">Send my results to Ivan</button> <span id="sent" class="soft"></span></p>
+    </div>
+    <p class="soft">Or copy your answers and send them to me in a message.</p>
     <p><button class="btn ghost" id="copy">Copy my answers</button> <span id="copied" class="soft"></span></p>
   </section>
 
   <footer>
-    Nothing you type here is sent anywhere. It stays on your phone or computer.<br>
-    Ivan Soto, San Antonio &middot; <a href="https://calendar.app.google/Bo7Uywx2ZPQRsyLY9" target="_blank" rel="noopener">Book a free 20 minute call</a>
+    Nothing you type here is sent anywhere unless you press Send my results to Ivan.<br>
+    Ivan Soto, San Antonio &middot; <a href="https://calendar.app.google/Bo7Uywx2ZPQRsyLY9" target="_blank" rel="noopener">Book a complimentary 20 minute call</a>
   </footer>
 </main>
 
@@ -135,7 +149,7 @@ const STEPS = [
   ["f","How many said yes?"],
   ["g","How many signed an agreement or paid a deposit?"]
 ];
-const EXTRA = ["h","Of the jobs you finished, how many still haven't paid you in full?"];
+const EXTRA = ["h","Of the jobs you finished, how many still haven't paid you in full?"]; // Ivan 11-26: separate check, not part of the drop math
 const SOURCES = ["Word of mouth","Repeat customers","Google","Facebook or Instagram","Walk ins","Other"];
 const LEAK = {
   b: ["People reach out and don't hear back.", "How fast you reply is your leak."],
@@ -272,6 +286,23 @@ function buildSummary(q1, steps, d, r) {
 document.getElementById("copy").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(window._summary || ""); document.getElementById("copied").textContent = "Copied. Paste it in a message to me."; }
   catch(e) { document.getElementById("copied").textContent = "Couldn't copy on this device. A screenshot works too."; }
+});
+// Speed to lead: sends results to Ivan's Google Apps Script, which logs them and buzzes his phone.
+// Paste the Apps Script web app URL here after deploying (re-consulting/speed-to-lead/SETUP.md).
+const LEAD_URL = "https://script.google.com/macros/s/AKfycbwPgEIsBjD4DdiYLniPMc0EPFXJKOiTGvw0tIQfWoBjjBrMIaAXDetH45CpQwHGqFg/exec";
+document.getElementById("send").addEventListener("click", async () => {
+  const msg = document.getElementById("sent");
+  const name = document.getElementById("l_name").value.trim();
+  const phone = document.getElementById("l_phone").value.trim();
+  if (!name || phone.replace(/\D/g,"").length < 10) { msg.textContent = "Please add your first name and a 10 digit cell number."; return; }
+  if (!document.getElementById("l_ok").checked) { msg.textContent = "Please check the box so I can text you back."; return; }
+  const btn = document.getElementById("send"); btn.disabled = true; msg.textContent = "Sending...";
+  const body = JSON.stringify({ name, phone, biz: document.getElementById("l_biz").value.trim(),
+    bottleneck: document.getElementById("rName").textContent, summary: window._summary || "", page: location.href });
+  try {
+    await fetch(LEAD_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body });
+    msg.textContent = "Sent. I'll text you soon. Want to pick a time now? Use the button above.";
+  } catch (e) { btn.disabled = false; msg.textContent = "That didn't go through. Copy your answers below and text them to me instead."; }
 });
 </script>
 </body>
