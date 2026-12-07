@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>Text</title>
+<style>body{font-family:Arial,sans-serif;margin:0;padding:24px;text-align:center}
+a.b{display:block;margin:24px auto;max-width:360px;padding:20px;background:#1a7f37;color:#fff;font-size:22px;font-weight:bold;text-decoration:none;border-radius:12px}
+p{font-size:16px;color:#333;max-width:420px;margin:12px auto;text-align:left;background:#f2f2f2;padding:12px;border-radius:8px}</style></head>
+<body>
+<!-- Helper for Ivan's lead emails: Gmail blocks sms: links, so the email links here and this button opens Messages.
+     Data rides in the #hash, which browsers never send to the server. -->
+<a class="b" id="go" href="#">Open text message</a>
+<p id="msg"></p>
+<script>
+const h = new URLSearchParams(location.hash.slice(1));
+const p = (h.get("p") || "").replace(/\D/g, ""), b = h.get("b") || "";
+const link = "sms:" + p + "?body=" + encodeURIComponent(b);
+document.getElementById("go").href = link;
+document.getElementById("go").textContent = "Text " + (h.get("n") || p);
+document.getElementById("msg").textContent = b;
+location.href = link;
+</script>
+</body></html>
